@@ -3,7 +3,10 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QWidget
 from PySide6.QtCore import Qt, QTimer, QPoint
-from PySide6.QtGui import QPainter, QColor
+from PySide6.QtGui import QPainter
+
+from app.ui.orb_state import OrbState
+from app.ui.orb_theme import ORB_COLORS, ORB_GLOW_COLORS
 
 
 class AstraOrb(QWidget):
@@ -12,12 +15,16 @@ class AstraOrb(QWidget):
 
         self.settings_file = Path("data/settings.json")
 
+        # Current ASTRA state
+        self.state = OrbState.IDLE
+
         self.setFixedSize(200, 200)
         self.setWindowFlags(
             Qt.FramelessWindowHint |
             Qt.WindowStaysOnTopHint
         )
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFocusPolicy(Qt.StrongFocus)
 
         # Animation
         self.radius = 55
@@ -27,12 +34,18 @@ class AstraOrb(QWidget):
         self.timer.timeout.connect(self.animate)
         self.timer.start(30)
 
-        # Drag variables
+        # Drag
         self.dragging = False
         self.drag_position = QPoint()
 
-        # Load saved position
         self.load_position()
+
+    # -----------------------------
+    # State
+    # -----------------------------
+    def set_state(self, state: OrbState):
+        self.state = state
+        self.update()
 
     # -----------------------------
     # Settings
@@ -52,13 +65,15 @@ class AstraOrb(QWidget):
     def save_position(self):
         self.settings_file.parent.mkdir(exist_ok=True)
 
-        settings = {
-            "x": self.x(),
-            "y": self.y()
-        }
-
         with open(self.settings_file, "w") as f:
-            json.dump(settings, f, indent=4)
+            json.dump(
+                {
+                    "x": self.x(),
+                    "y": self.y()
+                },
+                f,
+                indent=4
+            )
 
     # -----------------------------
     # Animation
@@ -76,7 +91,7 @@ class AstraOrb(QWidget):
         self.update()
 
     # -----------------------------
-    # Draw Orb
+    # Paint
     # -----------------------------
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -85,7 +100,10 @@ class AstraOrb(QWidget):
         center_x = self.width() / 2
         center_y = self.height() / 2
 
-        painter.setBrush(QColor(0, 255, 255, 40))
+        glow = ORB_GLOW_COLORS[self.state]
+        color = ORB_COLORS[self.state]
+
+        painter.setBrush(glow)
         painter.setPen(Qt.NoPen)
         painter.drawEllipse(
             int(center_x - self.radius - 10),
@@ -94,7 +112,7 @@ class AstraOrb(QWidget):
             int((self.radius + 10) * 2)
         )
 
-        painter.setBrush(QColor(0, 255, 255))
+        painter.setBrush(color)
         painter.drawEllipse(
             int(center_x - self.radius),
             int(center_y - self.radius),
@@ -103,7 +121,7 @@ class AstraOrb(QWidget):
         )
 
     # -----------------------------
-    # Mouse Events
+    # Mouse
     # -----------------------------
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
@@ -124,7 +142,22 @@ class AstraOrb(QWidget):
         self.dragging = False
 
     # -----------------------------
-    # Save on Close
+    # Save Position
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_1:
+            self.set_state(OrbState.IDLE)
+
+        elif event.key() == Qt.Key_2:
+            self.set_state(OrbState.LISTENING)
+
+        elif event.key() == Qt.Key_3:
+            self.set_state(OrbState.THINKING)
+
+        elif event.key() == Qt.Key_4:
+            self.set_state(OrbState.SPEAKING)
+
+        elif event.key() == Qt.Key_5:
+            self.set_state(OrbState.ERROR)
     # -----------------------------
     def closeEvent(self, event):
         self.save_position()
