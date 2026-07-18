@@ -18,7 +18,7 @@ def main():
 
     # Create Controller
     controller = AstraController(orb)
-
+    orb.controller = controller
     # Create System Tray
     tray = AstraTray(orb)
     tray.show()

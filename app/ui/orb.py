@@ -144,6 +144,8 @@ class AstraOrb(QWidget):
     # -----------------------------
     # Save Position
     def keyPressEvent(self, event):
+        print(f"Key Pressed: {event.key()}")
+
         if event.key() == Qt.Key_1:
             self.set_state(OrbState.IDLE)
 
@@ -158,6 +160,11 @@ class AstraOrb(QWidget):
 
         elif event.key() == Qt.Key_5:
             self.set_state(OrbState.ERROR)
+        
+        elif event.key() == Qt.Key_Space:
+            if hasattr(self, "controller"):
+                self.controller.listen()
+        
     # -----------------------------
     def closeEvent(self, event):
         self.save_position()

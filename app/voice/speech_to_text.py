@@ -32,7 +32,9 @@ class SpeechToText:
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
             wav.write(temp_file.name, sample_rate, audio)
 
-            segments, _ = self.model.transcribe(temp_file.name)
+            segments, _ = self.model.transcribe(
+            temp_file.name,
+            language="en")
 
         text = " ".join(segment.text for segment in segments)
 
