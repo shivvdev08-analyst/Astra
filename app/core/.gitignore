@@ -1,0 +1,41 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# Temporary audio
+*.wav
+
+# Python cache
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Ollama models
+.ollama/
+
+# Build files
+build/
+dist/
+
+# Model cache
+models/cache/
+
+# Temporary files
+temp/
